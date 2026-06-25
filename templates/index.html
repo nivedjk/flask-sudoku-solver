@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sudoku Royale</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="card">
+    <h1>Sudoku Royale</h1>
+    <form method="post">
+      <div class="controls">
+        <label for="difficulty">Difficulty:</label>
+        <select id="difficulty" name="difficulty">
+          <option value="easy" {{ "selected" if difficulty=="easy" else "" }}>Easy</option>
+          <option value="beginner" {{ "selected" if difficulty=="beginner" else "" }}>Beginner</option>
+          <option value="hard" {{ "selected" if difficulty=="hard" else "" }}>Hard</option>
+        </select>
+        
+        <button type="submit" name="new" value="1">New Puzzle</button>
+        <button type="submit" class="btn-secondary" name="validate" value="1">Validate</button>
+        <button type="submit" name="solve" value="1">Solve</button>
+        
+        <div class="msg">{{ msg }}</div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board">
+          {% for r in range(9) %}
+            {% for c in range(9) %}
+              {% set val = grid[r][c] %}
+              {% set classes = [] %}
+              {% if r == 2%}{% set _ = classes.append('r3') %}{% endif %}
+              {% if r == 5%}{% set _ = classes.append('r6') %}{% endif %}
+              {% if r == 8%}{% set _ = classes.append('r9') %}{% endif %}
+              {% if invalid and (r, c) in invalid %}{% set _ = classes.append('invalid') %}{% endif %}
+              <div class="cell {{ ' '.join(classes) }}">
+                {% if val and val != 0%}
+                  <input type="text" name="cell_{{r}}_{{c}}" value="{{ val }}" readonly>
+                {% else %}
+                  <input type="text" name="cell_{{r}}_{{c}}" value="" inputmode="numeric" maxlength="1" pattern="[1-9]">
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="hint">A Flask-powered Sudoku game with zero JavaScript.</div>
+    </form>
+  </div>
+</body>
+</html>
